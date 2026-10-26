@@ -1,53 +1,70 @@
-# MQTT sensor simulation lab
+# MQTT Sensor Simulation Lab
 
-This project demonstrates a foundational IoT architecture using the MQTT
-protocol. It includes a sensor simulator that publishes temperature data and a
-reader that subscribes to updates in real-time.
+This laboratory demonstrates foundational Internet of Things (IoT) communication
+patterns using the MQTT protocol, implementing asynchronous publish/subscribe telemetry
+streaming between virtual sensors and central aggregators.
 
-## Features
+---
 
-- Sensor simulator: Generates and publishes random temperature data with
-  realistic fluctuations.
-- Sensor reader: Subscribes to the MQTT topic and processes incoming data.
-- Cloud broker: Uses `broker.hivemq.com` for testing without local
-  infrastructure.
-- JSON format: Exchanges data using the JSON format for structured information.
+## Lab Structure
 
-## Architecture
+```text
+sensor-simulation/
+├── README.md                          # Technical specification and execution guide
+├── sensor-simulator.py                # Telemetry generator publishing structured environmental JSON
+└── sensor-reader.py                   # Real-time consumer subscribing and logging telemetry streams
+```
 
-- Protocol: MQTT (Message Queuing Telemetry Transport)
-- Broker: `broker.hivemq.com`
-- Topic: `youssef/home/sensors/temperature`
-- Publisher: `sensor-simulator.py`
-- Subscriber: `sensor-reader.py`
+### File Responsibilities
 
-## Prerequisites
+- **`sensor-simulator.py`**: Simulates physical sensor drift, serializes telemetry metrics (`sensor_id`, `temperature`, `timestamp`) into JSON payloads, and publishes to the topic at designated frequency.
+- **`sensor-reader.py`**: Connects to the designated broker, subscribes to the telemetry topic, decodes JSON payloads, and triggers alerts upon threshold violations.
 
-- Python 3.x
-- `paho-mqtt` library
+---
 
-## Installation
+## Architecture & Communication Topology
+
+```text
++-----------------------+              +-----------------------+              +---------------------+
+|  sensor-simulator.py  |  MQTT Publish|   HiveMQ Cloud        |  MQTT Sub     |  sensor-reader.py   |
+|  (Virtual Sensor Node)|------------->|   Public Broker       |------------->|  (Telemetry Monitor)|
+|  - JSON Payload       |  Topic:      |   port 1883           |  Topic:      |  - Deserialization  |
+|  - Stochastic Fluctuat|  .../temperat|                       |  .../temperat|  - Threshold Alerts |
++-----------------------+              +-----------------------+              +---------------------+
+```
+
+---
+
+## Execution Instructions
+
+### Prerequisites
+Install the Paho MQTT client:
 
 ```bash
 pip install paho-mqtt
 ```
 
-## Usage
-
-Follow these steps to run the simulation:
-
-1. Start the reader to begin listening for messages:
+### Running the Lab
+1. Start the listener in one terminal:
    ```bash
-   python sensor-reader.py
+   python3 sensor-reader.py
    ```
-2. In a separate terminal, start the simulator:
+2. Start the telemetry publisher in a separate terminal:
    ```bash
-   python sensor-simulator.py
+   python3 sensor-simulator.py
    ```
 
-## License
+---
 
-This project is licensed under the MIT License.
+## Technology Stack
 
-Authored by Youssef Fellah.
-Developed for the Engineering Cycle at Mundiapolis University.
+- **Protocol:** MQTT v3.1.1
+- **Broker:** `broker.hivemq.com`
+- **Language:** Python 3 (`paho-mqtt`, `json`, `time`, `random`)
+
+---
+
+## Author
+
+- **Author:** Youssef Fellah ([ind4x_](https://github.com/ind4x))
+- **Institution:** Mundiapolis University, Engineering Cycle

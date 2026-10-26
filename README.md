@@ -1,39 +1,82 @@
-# IoT portfolio
+# Internet of Things (IoT) Laboratory Portfolio
 
-This repository contains a specialized collection of Internet of Things (IoT)
-projects and laboratories. The work focuses on secure communication protocols,
-industrial connectivity (IIoT), and digital twin modeling.
+This repository hosts practical implementations, secure communication architectures,
+and industrial telemetry systems developed for the Internet of Things (IoT) and
+Embedded Systems curriculum at Mundiapolis University.
 
-## Executive summary: industry 4.0 and security
+---
 
-This portfolio demonstrates expertise in the MQTT ecosystem, ranging from
-foundational sensor simulations to hardened industrial frameworks. Key
-implementations include Mutual TLS (mTLS) for encrypted telemetry and
-physics-based digital twins that simulate thermal dynamics for predictive
-maintenance.
+## Laboratory Overview
 
-## Repository structure
+| Module | Category | Core Methodology | Primary Deliverables | Reference |
+| :--- | :--- | :--- | :--- | :--- |
+| **[sensor-simulation](./labs/sensor-simulation)** | Laboratory | Pub/Sub telemetry streaming, JSON payload serialization, stochastic environmental variation | Real-time publisher & subscriber | [Lab](./labs/sensor-simulation/README.md) |
+| **[secure-mqtt-tls](./labs/secure-mqtt-tls)** | Laboratory | Mutual TLS (mTLS), X.509 certificate trust chains, Last Will & Testament (LWT) disconnect triggers | Hardened broker & secure client | [Lab](./labs/secure-mqtt-tls/README.md) |
+| **[industrial-digital-twin](./projects/industrial-digital-twin)** | Capstone Project | Multi-threaded CNC asset emulation, spindle thermal inertia equations, QoS 1 persistence, live supervision | Digital twin telemetry engine | [Project](./projects/industrial-digital-twin/README.md) |
 
-### Labs
+---
 
-- [Secure MQTT TLS](./labs/secure-mqtt-tls): Hardening MQTT communication using
-  X.509 certificate chains, implementing mutual authentication and Last Will
-  and Testament (LWT) patterns.
-- [Sensor Simulation](./labs/sensor-simulation): Foundational pub/sub
-  simulations for telemetry streaming and broker performance testing.
+## General Running Instructions
 
-### Projects
+### Prerequisites
 
-- [Industrial Digital Twin](./projects/industrial-digital-twin): An Industry 4.0
-  simulation featuring multi-threaded telemetry engines, thermal inertia
-  modeling, and real-time dashboard monitoring.
+- **Python:** 3.10 or higher
+- **Git**
+- **MQTT Broker:** Local Eclipse Mosquitto or public cloud sandbox (`broker.hivemq.com`)
 
-## Tech stack
+### Setup and Environment
 
-- Protocols: MQTT (Paho-MQTT), SSL/TLS (mTLS)
-- Languages: Python (Multi-threading, Numerical Modeling)
-- Broker: Eclipse Mosquitto
-- Security: X.509 certificates, asymmetric encryption
+1. **Clone the repository:**
+   ```bash
+   git clone git@github.com:ind4x/iot-portfolio.git
+   cd iot-portfolio
+   ```
 
-Authored by Youssef Fellah.
-Developed for the Engineering Cycle at Mundiapolis University.
+2. **Create and activate a virtual environment:**
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+3. **Install dependencies:**
+   ```bash
+   pip install paho-mqtt
+   ```
+
+### Executing Modules
+
+#### 1. Sensor Simulation Lab
+In terminal 1 (subscriber):
+```bash
+python3 labs/sensor-simulation/sensor-reader.py
+```
+In terminal 2 (publisher):
+```bash
+python3 labs/sensor-simulation/sensor-simulator.py
+```
+
+#### 2. Industrial Digital Twin Simulation
+In terminal 1 (dashboard monitor):
+```bash
+python3 projects/industrial-digital-twin/dashboard-client.py
+```
+In terminal 2 (engine telemetry publisher):
+```bash
+python3 projects/industrial-digital-twin/industrial-publisher.py
+```
+
+---
+
+## Technology Stack
+
+- **Protocols:** MQTT v3.1.1, SSL/TLS, mTLS
+- **Broker:** Eclipse Mosquitto, HiveMQ
+- **Programming Language:** Python 3 (Multi-threading, Sockets, Cryptography)
+- **Security:** X.509 Certificates, Asymmetric RSA Encryption
+
+---
+
+## Author
+
+- **Author:** Youssef Fellah ([ind4x_](https://github.com/ind4x))
+- **Institution:** Mundiapolis University, Engineering Cycle
