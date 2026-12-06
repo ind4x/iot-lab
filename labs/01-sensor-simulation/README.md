@@ -9,7 +9,7 @@ streaming between virtual sensors and central aggregators.
 ## Lab Structure
 
 ```text
-sensor-simulation/
+01-sensor-simulation/
 ├── README.md                          # Technical specification and execution guide
 ├── sensor-simulator.py                # Telemetry generator publishing structured environmental JSON
 └── sensor-reader.py                   # Real-time consumer subscribing and logging telemetry streams

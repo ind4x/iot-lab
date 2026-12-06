@@ -9,7 +9,7 @@ trust chains, and ungraceful disconnection handling via Last Will and Testament 
 ## Lab Structure
 
 ```text
-secure-mqtt-tls/
+02-secure-mqtt-tls/
 ├── README.md                          # Security specification and audit documentation
 ├── secure-sensor.py                   # Hardened client script enforcing TLS context and LWT
 ├── certificates/                      # Public Key Infrastructure (PKI) cryptographic material
@@ -17,7 +17,7 @@ secure-mqtt-tls/
 │   ├── ca/                            # Root Certificate Authority (ca.crt, ca.key, ca.srl)
 │   ├── broker/                        # Broker cryptographic identity (broker.crt, broker.key)
 │   └── client/                        # Sensor cryptographic identity (client.crt, client.key)
-└── reports/                           # Laboratory audit deliverables
+└── docs/                              # Laboratory audit deliverables
     ├── IoT_tp2.pdf                    # Formal laboratory report and protocol verification
     └── Screenshot From 2026-02-26...png # Live handshake and payload interception proof
 ```
@@ -26,7 +26,7 @@ secure-mqtt-tls/
 
 - **`secure-sensor.py`**: Configures Python's `ssl` library with local client certificates, registers the Last Will and Testament alert payload, and streams encrypted telemetry over TLS port 8883.
 - **`certificates/mosquitto-tls.conf`**: Configures Mosquitto to require peer verification (`require_certificate true`), enforcing that only devices signed by the internal CA can establish TCP handshakes.
-- **`reports/`**: Academic analysis documenting Wireshark packet capture analysis before and after TLS encryption.
+- **`docs/`**: Academic analysis documenting Wireshark packet capture analysis before and after TLS encryption.
 
 ---
 
