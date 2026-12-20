@@ -1,90 +1,35 @@
-# Industrial Digital Twin: CNC Telemetry and Thermal Modeling
+# Industrial Digital Twin
 
-This capstone project implements an Industry 4.0 simulation integrating real-time
-cyber-physical modeling, stochastic environmental dynamics, and reliable MQTT
-telemetry (QoS 1) into an interactive supervisory dashboard.
+Multi-threaded IoT factory simulation streaming CNC machine and environmental monitor telemetry over mTLS MQTT (port `8883`, QoS 1) to a console dashboard client.
 
----
+## Scripts
 
-## Project Structure
+- [`sensor-sim.py`](sensor-sim.py): Spawns 5 `CNCMachine` threads (`CNC-001` to `CNC-005`) and 3 `EnvMonitor` threads (`ENV-001` to `ENV-003`). Publishes JSON payloads every 2 seconds to `youssef/iot/{cnc|env}/{device_id}` with `rpm`, `temp` (capped at `85.0` C), and `vib` for CNC machines, and `ambient_temp`, `humidity`, and `aqi` for environmental monitors.
+- [`industrial-publisher.py`](industrial-publisher.py): Variant of the 8-device multi-threaded simulator with randomized 2-4 second publish intervals and per-message console logging (`rpm`, `temp` for CNC; `aqi`, `hum` for environmental monitors).
+- [`dashboard-client.py`](dashboard-client.py): Subscribes to `youssef/iot/#` over mTLS and prints formatted live readings for CNC (`rpm`, `temp`) and environmental (`aqi`, `humidity`) devices.
 
-```text
-industrial-digital-twin/
-├── README.md                          # Technical specification and architecture overview
-├── sensor-sim.py                      # Mathematical thermal dynamics and stochastic noise engine
-├── industrial-publisher.py            # Multi-threaded orchestration process broadcasting telemetry
-├── dashboard-client.py                # Supervisory dashboard client receiving and rendering telemetry
-└── LICENSE                            # MIT Open Source License
-```
+## Prerequisites
 
-### File Responsibilities
+- Python 3 with `paho-mqtt` (`pip install paho-mqtt`).
+- A local MQTT broker listening with mTLS on `localhost:8883` (such as Mosquitto configured as in [Lab 02](../../labs/02-secure-mqtt-tls/README.md)).
+- Certificate files placed at `certificats/ca.crt`, `certificats/client.crt`, and `certificats/client.key` relative to this directory.
 
-- **`sensor-sim.py`**: Physics simulation engine calculating rotational friction, heat dissipation, and spindle temperature as a function of RPM using differential thermal equations.
-- **`industrial-publisher.py`**: Multi-threaded coordinator creating separate thread workers per CNC asset to generate and stream telemetry packets concurrently without I/O blocking.
-- **`dashboard-client.py`**: Supervisory subscriber ingesting MQTT streams, tracking critical overheat events, and rendering telemetry statistics.
+## Running the Simulation
 
----
-
-## System Architecture
-
-```text
-+-----------------------------------------------------------+
-|               Physical Simulation Layer                   |
-|   industrial-publisher.py                                 |
-|   - Spindle RPM Dynamics & Load Modeling                  |
-|   - Thermal Differential Equation: dT/dt = alpha*w - beta*(T - T_amb) |
-|   - Stochastic Gaussian Noise Injection                   |
-+-----------------------------------------------------------+
-                              |
-                              v  (Multi-Threaded Worker Pools)
-+-----------------------------------------------------------+
-|              Reliable Transport Layer (MQTT)              |
-|   - Broker: Mosquitto / Cloud Broker                      |
-|   - QoS Level: 1 (Guaranteed Delivery Handshake)          |
-|   - Payload: Structured JSON Telemetry Packets            |
-+-----------------------------------------------------------+
-                              |
-                              v  (Real-Time Streaming)
-+-----------------------------------------------------------+
-|              Supervisory Dashboard Layer                  |
-|   dashboard-client.py                                     |
-|   - Real-time Spindle Temperature Telemetry               |
-|   - Anomaly Alert Triggers (> Threshold)                  |
-+-----------------------------------------------------------+
-```
-
----
-
-## Execution Instructions
-
-### Prerequisites
-Install required dependencies:
+Start the dashboard subscriber in one terminal:
 
 ```bash
-pip install paho-mqtt
+python3 dashboard-client.py
 ```
 
-### Running the Digital Twin
-1. Launch the supervisory dashboard client in terminal 1:
-   ```bash
-   python3 dashboard-client.py
-   ```
-2. Launch the multi-threaded industrial telemetry publisher in terminal 2:
-   ```bash
-   python3 industrial-publisher.py
-   ```
+Start the simulator in a second terminal (`sensor-sim.py` emits the `humidity` key expected by `dashboard-client.py`):
 
----
+```bash
+python3 sensor-sim.py
+```
 
-## Technology Stack
+To run the verbose publisher variant instead:
 
-- **Language:** Python 3 (Multi-threading, Numerical Modeling)
-- **Networking:** MQTT (Paho-MQTT client, QoS 1)
-- **Modeling:** Dynamic Thermal Differential Modeling, Gaussian Stochastic Sampling
-
----
-
-## Author
-
-- **Author:** Youssef Fellah ([ind4x_](https://github.com/ind4x))
-- **Institution:** Mundiapolis University, Engineering Cycle
+```bash
+python3 industrial-publisher.py
+```
